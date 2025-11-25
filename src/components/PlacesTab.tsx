@@ -12,8 +12,8 @@ import CasaCulturaImg from '../assets/casa-cultura.png';
 import ParqueInfantilIMG from '../assets/ParqueInfantil.png';
 import ConsultorioIMG from '../assets/Consultorio.png';
 import FarmaciaIMG from '../assets/Farmacia.png';
-import FpiscinaIMG from '../assets/Fpiscina.jpg';
-
+import FpiscinaIMG from '../assets/Fpiscina.png';
+import Fpiscina2IMG from '../assets/Fpiscina.jpg';
 
 
 interface Place {
