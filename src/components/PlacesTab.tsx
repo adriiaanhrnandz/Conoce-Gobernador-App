@@ -122,7 +122,7 @@ const places: Place[] = [
     hours: 'Lunes a Domingo: 00:00 - 23:59',
     address: 'Pl. Iglesia, S/N, 18563 Gobernador, Granada',
     details: 'Situado junto al Ayuntamiento y la farmacia del pueblo, el parque infantil de Gobernador es un espacio recientemente renovado para el disfrute de los más pequeños. Se han instalado columpios nuevos y se ha mejorado la seguridad del recinto. La acera adyacente ha sido acondicionada para facilitar el acceso desde la farmacia, convirtiéndolo en un punto de encuentro para familias. Este parque es un lugar acogedor y seguro, ideal para que los niños jueguen y los vecinos se reúnan al aire libre.',
-    phone: '656'
+    phone: '656 666 666 6666 6666666'
   },
 ];
 
