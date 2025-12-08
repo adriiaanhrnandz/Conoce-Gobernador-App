@@ -20,9 +20,9 @@ interface GeoParqueSection {
 
 
 const imageSizes: Record<string, { width: string; height: string }> = {
-  "1": { width: "850px", height: "400px" },
-  "2": { width: "850px", height: "400px" },
-  "3": { width: "850px", height: "400px" },
+  "1": { width: "auto", height: "auto" },
+  "2": { width: "auto", height: "auto" },
+  "3": { width: "auto", height: "auto" },
 };
 
 
