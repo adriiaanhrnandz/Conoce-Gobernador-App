@@ -5,3 +5,15 @@
 
   createRoot(document.getElementById("root")!).render(<App />);
   
+
+  import { App as CapacitorApp } from '@capacitor/app';
+
+  CapacitorApp.addListener('backButton', ({ canGoBack }) => {
+  if (canGoBack) {
+    window.history.back();
+  } else {
+    CapacitorApp.exitApp();
+  }
+});
+
+

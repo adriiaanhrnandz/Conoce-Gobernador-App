@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react';
+import { App as CapApp } from '@capacitor/app';
+
 import { LoginScreen } from './components/LoginScreen';
 import { PlacesTab } from './components/PlacesTab';
 import { EventsTab } from './components/EventsTab';
@@ -12,6 +14,7 @@ import './i18n';
 import LogoIMG from './assets/logo.jpg';
 import DiputacionIMG from './assets/diputacion.jpg';
 import LogoGranadaIMG from './assets/LOGOGRANADA.jpg';
+import { PluginListenerHandle } from '@capacitor/core';
 
 
 type Tab = 'places' | 'events' | 'map' | 'news' | 'about' | 'profile';
@@ -27,6 +30,26 @@ export default function App() {
     if (stored) setFavorites(JSON.parse(stored));
     setLoading(false);
   }, []);
+
+
+  useEffect(() => {
+  let listener: PluginListenerHandle | null = null;
+
+  CapApp.addListener("backButton", () => {
+    if (activeTab !== "places") {
+      setActiveTab("places");
+    } else {
+      CapApp.exitApp();
+    }
+  }).then(l => {
+    listener = l;
+  });
+
+  return () => {
+    if (listener) listener.remove();
+  };
+}, [activeTab]);
+
 
   const handleGuestMode = () => {
     setIsLoggedIn(true);
@@ -61,6 +84,12 @@ export default function App() {
     { id: 'news' as Tab, label: 'Noticias', icon: Newspaper },
     { id: 'profile' as Tab, label: 'General', icon: Settings },
   ];
+
+
+
+
+
+
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-green-50 to-teal-50">
@@ -110,28 +139,25 @@ export default function App() {
         )}
       </main>
 
-      <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-green-200 shadow-lg z-20">
-        <div className="max-w-7xl mx-auto px-2">
-          <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${tabs.length}, 1fr)` }}>
+      <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-green-200 shadow-lg z-20 bottom-nav">
+  <div className="flex justify-around px-2 py-2">
+    {tabs.map(tab => {
+      const Icon = tab.icon;
+      const isActive = activeTab === tab.id;
 
-
-            {tabs.map(tab => {
-              const Icon = tab.icon;
-              const isActive = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`flex flex-col items-center py-3 px-2 ${isActive ? 'text-primary' : 'text-muted-foreground'}`}
-                >
-                  <Icon className="w-6 h-6 mb-1" />
-                  <span className="text-xs">{tab.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </nav>
+      return (
+        <button
+          key={tab.id}
+          onClick={() => setActiveTab(tab.id)}
+          className={`flex flex-col items-center flex-1 py-2 ${isActive ? 'text-primary' : 'text-muted-foreground'}`}
+        >
+          <Icon className="w-6 h-6 mb-1" />
+          <span className="text-xs">{tab.label}</span>
+        </button>
+      );
+    })}
+  </div>
+</nav>
 
       <Toaster />
     </div>
