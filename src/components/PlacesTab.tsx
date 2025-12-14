@@ -128,15 +128,15 @@ const places: Place[] = [
   },
   {
     id: '9',
-    name: 'Parque Infantil',
+    name: 'Piscina Municipal',
     category: 'Ocio',
-    description: 'Parque Infantil',
+    description: 'Piscina Municipal',
     image: FpiscinaIMG,
-    coordinates: { lat: 37.47751, lng: -3.32003 },
-    hours: 'Lunes a Domingo: 00:00 - 23:59',
-    address: 'Pl. Iglesia, S/N, 18563 Gobernador, Granada',
-    details: 'Situado junto al Ayuntamiento y la farmacia del pueblo, el parque infantil de Gobernador es un espacio recientemente renovado para el disfrute de los más pequeños. Se han instalado columpios nuevos y se ha mejorado la seguridad del recinto. La acera adyacente ha sido acondicionada para facilitar el acceso desde la farmacia, convirtiéndolo en un punto de encuentro para familias. Este parque es un lugar acogedor y seguro, ideal para que los niños jueguen y los vecinos se reúnan al aire libre.',
-    phone: '656 666 666 6666 6666666'
+    coordinates: { lat: 37.47795, lng:  -3.32429 },
+    hours: '12:00–20:00 todos los dias (horario de verano)',
+    address: 'C. Malaga, 26, 18563 Gobernador, Granada',
+    details: 'La Piscina Municipal de Gobernador es una instalación al aire libre ubicada en la localidad de Gobernador, en la provincia de Granada, que sirve como punto de baño y ocio durante la temporada de verano para vecinos y visitantes del municipio (que también comprende Delgadillo). Abre normalmente en verano, desde finales de junio hasta principios de septiembre. Es un lugar tranquilo ideal para familias, jóvenes y visitantes que exploran el Valle de los Montes, ofreciendo un respiro refrescante después de actividades de senderismo o turismo rural.',
+    phone: ''
   },
 ];
 

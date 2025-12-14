@@ -151,3 +151,14 @@ export function PrivacyPolicyDialog({ isOpen, onAccept, onReject, showActions = 
     </Dialog>
   );
 }
+
+
+
+
+    description: '\n\n Delgadillo es una pequeña localidad del municipio de Gobernador, situada en los Montes Orientales de Granada. Rodeada de cerros, ramblas y paisajes propios del Geoparque de Granada, destaca por su tranquilidad y su entorno natural. \n\nEs un punto ideal para senderistas y viajeros que buscan rutas rurales, parajes como el Zurraero y un ambiente auténtico de montaña andaluza.',
+
+
+        description: '\n\n El municipio de Gobernador se integra dentro del Geoparque de Granada como un enclave privilegiado para observar y disfrutar de su riqueza natural. En su entorno pueden encontrarse formaciones geológicas singulares, paisajes abiertos y rutas que permiten conocer el valor científico y educativo del territorio.\n\nAdemás del interés geológico, el entorno de Gobernador ofrece rutas naturales, hitos paisajísticos y espacios ideales para el senderismo, donde el visitante puede descubrir la conexión entre la naturaleza y la vida rural tradicional.\n\nEste equilibrio entre patrimonio natural y cultural convierte a Gobernador en un lugar idóneo para el turismo sostenible, educativo y de naturaleza.',
+
+
+            description: '\n\n El Zurraero de Delgadillo es un enclave natural situado en los Montes Orientales de Granada, famoso por su pequeña cascada y su entorno de ramblas, tajos y vegetación mediterránea.\n\n Este paraje destaca como punto de interés dentro de las rutas de senderismo que conectan Delgadillo con los cortijos y paisajes del municipio de Gobernador. Su cascada, especialmente vistosa tras épocas de lluvia, ofrece un rincón refrescante y fotogénico en un ambiente semiárido. \n\nEs un lugar perfecto para los amantes de la naturaleza, el senderismo y la exploración de paisajes singulares del Geoparque de Granada.',

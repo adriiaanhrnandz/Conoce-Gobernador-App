@@ -1,193 +1,127 @@
-import { useState } from 'react';
-import { Calendar as CalendarIcon, MapPin, Clock } from 'lucide-react';
+import { useState } from "react";
+import ZurraeroIMG from "../assets/Zurraero_Delgadillo.png";
+import CerroIMG from "../assets/Cerro_Delgadillo.png";
+import MuralIMG from "../assets/Mural_Delgadillo.png";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
+import { Button } from './ui/button';
+import { PlaceDetailDialog } from './PlaceDetailDialog';
+import { MapPin, Clock, Phone, X } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from './ui/dialog';
 import { Badge } from './ui/badge';
-import { Calendar } from './ui/calendar';
 import { ImageWithFallback } from './figma/ImageWithFallback';
-import { EventDetailDialog } from './EventDetailDialog';
 
-interface Event {
+interface DelgadilloSection {
   id: string;
-  name: string;
-  date: Date;
-  time: string;
-  location: string;
-  description: string;
+  title: string;
   category: string;
+  description: string;
   image: string;
-  details: string;
+  imageUrl: string;
 }
 
-const events: Event[] = [
+const DelgadilloData: DelgadilloSection[] = [
   {
-    id: '1',
-    name: 'Fiestas Patronales de San Sebastián',
-    date: new Date(2025, 0, 20),
-    time: '11:00 - 23:00',
-    location: 'Plaza del Ayuntamiento',
-    description: 'Celebración anual en honor al patrón del pueblo',
-    category: 'Religioso',
-    image: 'https://images.unsplash.com/photo-1597595839116-7b1536980449?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxzcGFuaXNoJTIwZmVzdGl2YWwlMjBjZWxlYnJhdGlvbnxlbnwxfHx8fDE3NjEyNTY4Mjd8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral',
-    details: 'Las fiestas patronales incluyen procesión, misa solemne, actuaciones musicales y verbena popular. Una tradición que se celebra desde hace más de 400 años.'
+    id: "1",
+    title: "¿Qué es Delgadillo?",
+    category: "Descubre el pueblo",
+    description: "Delgadillo es una pequeña localidad del municipio de Gobernador, situada en los Montes Orientales de Granada. Rodeada de cerros, ramblas y paisajes propios del Geoparque de Granada, destaca por su tranquilidad y su entorno natural.\n\nEs un punto ideal para senderistas y viajeros que buscan rutas rurales, parajes como el Zurraero y un ambiente auténtico de montaña andaluza.\n\n",
+    image: MuralIMG,
+    imageUrl: "",
   },
   {
-    id: '2',
-    name: 'Mercado de Productos Locales',
-    date: new Date(2025, 10, 1),
-    time: '10:00 - 14:00',
-    location: 'Plaza del Ayuntamiento',
-    description: 'Mercado mensual con productos de la tierra',
-    category: 'Comercial',
-    image: 'https://images.unsplash.com/photo-1748522474927-11ab380598db?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHx0cmFkaXRpb25hbCUyMHNwYW5pc2glMjBmb29kfGVufDF8fHx8MTc2MTI1NjgyN3ww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral',
-    details: 'Productores locales ofrecen aceite de oliva, miel, embutidos, quesos y otros productos artesanales de la comarca.'
+    id: "2",
+    title: "Cerrillo Delgadillo",
+    category: "Entorno Natural",
+    description: "El Cerrillo de Delgadillo es una pequeña elevación situada junto a la localidad de Delgadillo, en los Montes Orientales de Granada. Desde su parte alta se obtienen vistas panorámicas del valle, los paisajes semiáridos típicos de la zona. \n\nEs un lugar frecuentado por senderistas y vecinos para pasear, observar el atardecer o disfrutar de la tranquilidad del entorno. Gracias a su acceso sencillo y a su cercanía al núcleo urbano, el Cerrillo de Delgadillo se ha convertido en un punto natural destacado para quienes visitan la zona.\n\n",
+    image: CerroIMG,
+    imageUrl: "",
   },
   {
-    id: '3',
-    name: 'Ruta de Senderismo por los Olivares',
-    date: new Date(2025, 10, 8),
-    time: '09:00 - 13:00',
-    location: 'Salida desde Casa de la Cultura',
-    description: 'Ruta guiada por los campos de olivos',
-    category: 'Deportivo',
-    image: 'https://images.unsplash.com/photo-1752941039844-cea74355bf34?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxvbGl2ZSUyMGdyb3ZlcyUyMHNwYWlufGVufDF8fHx8MTc2MTI1NjgyN3ww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral',
-    details: 'Ruta de dificultad media que recorre los olivares centenarios de la zona. Incluye degustación de aceite al finalizar.'
+    id: "3",
+    title: "Zurraero de Delgadillo",
+    category: "Lugar destacado",
+    description: "El Zurraero es un enclave natural famoso por su pequeña cascada, visible especialmente tras lluvias.\n\nRodeado de ramblas, cortijos y paisajes montañosos, es un destino perfecto para senderistas y amantes de la naturaleza.\n\n",
+    image: ZurraeroIMG,
+    imageUrl: "",
   },
-  {
-    id: '4',
-    name: 'Taller de Cerámica Tradicional',
-    date: new Date(2025, 10, 15),
-    time: '18:00 - 20:00',
-    location: 'Casa de la Cultura',
-    description: 'Aprende técnicas tradicionales de cerámica',
-    category: 'Cultural',
-    image: 'https://images.unsplash.com/photo-1759434613840-236d826a99e5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxzcGFuaXNoJTIwdmlsbGFnZSUyMGFuZGFsdXNpYXxlbnwxfHx8fDE3NjEyNTY4MjV8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral',
-    details: 'Taller impartido por artesanos locales donde aprenderás las técnicas tradicionales de alfarería de la zona.'
-  },
-  {
-    id: '5',
-    name: 'Concierto de Navidad',
-    date: new Date(2025, 11, 22),
-    time: '20:00 - 22:00',
-    location: 'Iglesia de San Sebastián',
-    description: 'Concierto de villancicos y música navideña',
-    category: 'Cultural',
-    image: 'https://images.unsplash.com/photo-1681238303048-8adc268098c9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxzcGFuaXNoJTIwY2h1cmNoJTIwdG93ZXJ8ZW58MXx8fHwxNzYxMjU2ODI2fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral',
-    details: 'Coro municipal y agrupación musical presentan un repertorio de villancicos tradicionales y música clásica navideña.'
-  }
 ];
 
 export function EventsTab() {
-  const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
-  const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [selected, setSelected] = useState<DelgadilloSection | null>(null);
 
-  const upcomingEvents = events
-    .filter(event => event.date >= new Date())
-    .sort((a, b) => a.date.getTime() - b.date.getTime());
-
-  const eventDates = events.map(e => e.date);
-
-  const handleEventClick = (event: Event) => {
-    setSelectedEvent(event);
-    setIsDialogOpen(true);
-  };
+  const createSummary = (text: string) =>
+    text.split("\n\n")[0].slice(0, 80) + "...";
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-20">
       <div className="bg-gradient-to-r from-emerald-600 to-teal-600 text-white p-6 rounded-xl">
-        <h2>Eventos y Actividades</h2>
-        <p className="text-emerald-50 mt-2">Próximas celebraciones y actividades en Gobernador</p>
+        <h2 className="text-2xl font-bold">Delgadillo Gobernador</h2>
+        <p className="text-emerald-50 mt-2">Explora las maravillas geológicas de nuestro municipio</p>
       </div>
 
-      <Card className="border-green-200">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <CalendarIcon className="w-5 h-5 text-primary" />
-            Calendario de Eventos
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="flex justify-center">
-          <Calendar
-            mode="single"
-            selected={selectedDate}
-            onSelect={setSelectedDate}
-            className="rounded-md border-green-200"
-            modifiers={{
-              event: eventDates
-            }}
-            modifiersClassNames={{
-              event: 'bg-primary/20 font-bold'
-            }}
+      <div className="px-4 mt-5 space-y-4">
+        {DelgadilloData.map((section) => (
+          <div
+            key={section.id}
+            onClick={() => setSelected(section)}
+            className="bg-white rounded-2xl shadow-md p-4 flex gap-4 active:scale-[0.98] transition-all cursor-pointer border border-gray-100"
+          >
+            <img src={section.image} alt={section.title} className="w-24 h-24 rounded-xl object-cover" />
+            <div className="flex flex-col justify-center">
+              <span className="text-emerald-700 text-xs font-semibold tracking-wide">{section.category}</span>
+              <h2 className="text-lg font-bold text-gray-900">{section.title}</h2>
+              <p className="text-sm text-gray-500">{createSummary(section.description)}</p>
+              <p className="text-xs text-emerald-600 font-semibold mt-1">Pulsa para más información →</p>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* MODAL DELGADILLO IGUAL QUE PLACEDETAILDIALOG */}
+      {/* MODAL DELGADILLO IGUAL QUE PLACEDETAILDIALOG */}
+{selected && (
+  <Dialog open={true} onOpenChange={() => setSelected(null)}>
+    <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogHeader>
+        <DialogTitle className="flex items-center justify-between pr-8">
+          <span>{selected.title}</span>
+        </DialogTitle>
+      </DialogHeader>
+
+      <div className="space-y-6">
+        {/* Imagen */}
+        <div className="relative h-96 rounded-lg overflow-hidden">
+          <ImageWithFallback
+            src={selected.image}
+            alt={selected.title}
+            className="w-full h-full object-cover"
           />
-        </CardContent>
-      </Card>
+          <Badge className="absolute top-4 right-4 bg-primary">
+            {selected.category}
+          </Badge>
+        </div>
 
-      <div>
-        <h3 className="mb-4">Próximos Eventos</h3>
-        <div className="grid gap-4">
-          {upcomingEvents.map(event => (
-            <Card 
-              key={event.id} 
-              className="overflow-hidden border-green-200 hover:shadow-lg transition-shadow cursor-pointer"
-              onClick={() => handleEventClick(event)}
-            >
-              <div className="relative h-48">
-                <ImageWithFallback
-                  src={event.image}
-                  alt={event.name}
-                  className="w-full h-full object-cover"
-                />
-                <Badge className="absolute top-3 right-3 bg-primary">
-                  {event.category}
-                </Badge>
-              </div>
-
-              <CardHeader>
-                <CardTitle>{event.name}</CardTitle>
-                <CardDescription>{event.description}</CardDescription>
-              </CardHeader>
-
-              <CardContent className="space-y-3">
-                <div className="flex items-center gap-3 text-muted-foreground">
-                  <CalendarIcon className="w-5 h-5 text-primary" />
-                  <span>
-                    {event.date.toLocaleDateString('es-ES', {
-                      weekday: 'long',
-                      year: 'numeric',
-                      month: 'long',
-                      day: 'numeric'
-                    })}
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-3 text-muted-foreground">
-                  <Clock className="w-5 h-5 text-primary" />
-                  <span>{event.time}</span>
-                </div>
-
-                <div className="flex items-center gap-3 text-muted-foreground">
-                  <MapPin className="w-5 h-5 text-primary" />
-                  <span>{event.location}</span>
-                </div>
-              </CardContent>
-            </Card>
+        {/* Descripción */}
+        <div>
+          <h3 className="mb-2">Descripción</h3>
+          {selected.description.split("\n\n").map((p, i) => (
+            <p key={i} className="text-gray-500 mb-2">{p}</p> // Descripciones en gris suave
           ))}
+          
         </div>
       </div>
-
-      {upcomingEvents.length === 0 && (
-        <div className="text-center py-12">
-          <CalendarIcon className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
-          <h3 className="text-muted-foreground">No hay eventos próximos</h3>
-          <p className="text-muted-foreground">Vuelve pronto para ver nuevas actividades</p>
-        </div>
-      )}
-
-      <EventDetailDialog
-        event={selectedEvent}
-        isOpen={isDialogOpen}
-        onClose={() => setIsDialogOpen(false)}
-      />
+    </DialogContent>
+  </Dialog>
+)}
+  <style>
+        {`
+          @keyframes slide-up {
+            from { transform: translateY(40px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+          }
+          .animate-slide-up { animation: slide-up 0.25s ease-out forwards; }
+        `}
+      </style>
     </div>
   );
 }

@@ -79,16 +79,11 @@ export default function App() {
 
   const tabs = [
     { id: 'places' as Tab, label: 'Lugares', icon: Search },
-    { id: 'events' as Tab, label: 'Delgadillo', icon: MapPinned },
     { id: 'map' as Tab, label: 'GeoParque', icon: Bone },
     { id: 'news' as Tab, label: 'Noticias', icon: Newspaper },
+    { id: 'events' as Tab, label: 'Delgadillo', icon: MapPinned },
     { id: 'profile' as Tab, label: 'General', icon: Settings },
   ];
-
-
-
-
-
 
 
   return (
