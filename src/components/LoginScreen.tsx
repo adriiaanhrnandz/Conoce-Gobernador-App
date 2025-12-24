@@ -63,13 +63,14 @@ export function LoginScreen({ onGuestMode }: LoginScreenProps) {
 
           <CardContent className="space-y-4">
             <Button
-              variant="ghost"
-              onClick={onGuestMode}
-              disabled={!privacyAccepted}
-              className="w-full text-primary hover:bg-green-50"
-            >
-              Entrar
-            </Button>
+  variant="default"
+  onClick={onGuestMode}
+  disabled={!privacyAccepted}
+  className="w-full bg-primary hover:bg-primary/90 text-white"
+>
+  Entrar
+</Button>
+
 
             <button
               onClick={() => setShowPrivacyDialog(true)}

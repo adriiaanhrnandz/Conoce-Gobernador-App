@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useEffect } from 'react';
+
 import { Search, Heart } from 'lucide-react';
 import { Input } from './ui/input';
 import { Button } from './ui/button';
@@ -14,6 +16,8 @@ import ConsultorioIMG from '../assets/Consultorio.png';
 import FarmaciaIMG from '../assets/Farmacia.png';
 import FpiscinaIMG from '../assets/Fpiscina.png';
 import Fpiscina2IMG from '../assets/Fpiscina.jpg';
+
+
 
 
 interface Place {
@@ -75,7 +79,7 @@ const places: Place[] = [
     coordinates: { lat: 37.47738, lng: -3.32013 },
     hours: 'Lunes a Viernes: 10:00 - 14:00, 17:00 - 20:00',
     address: 'Pl. Iglesia, 13, 18563 Gobernador, Granada',
-    details: 'Esta farmacia es un pilar fundamental de la comunidad local. Con un equipo profesional y cercano, ofrece un servicio farmacéutico completo, combinando atención personalizada con experiencia..',
+    details: 'Esta farmacia es un pilar fundamental de la comunidad local. Con un equipo profesional y cercano, ofrece un servicio farmacéutico completo, combinando atención personalizada con experiencia.',
     phone: '958692130'
   },
   {
@@ -111,7 +115,7 @@ const places: Place[] = [
     coordinates: { lat: 37.47792, lng: -3.32096 },
     hours: 'Lunes a Domingo: 00:00 - 23:59',
     address: 'C. Malaga, 26, 18563 Gobernador, Granada',
-    details: 'Es un espacio dedicado al acompañamiento y apoyo de las familias en momentos difíciles. Con un enfoque cercano y humano, ofrecemos servicios funerarios completos, incluyendo velatorios, inhumaciones y cremaciones, asegurando un trato respetuoso y profesional en todo momento.',
+    details: 'Es un espacio dedicado al acompañamiento y apoyo de las familias en momentos difíciles. Con un enfoque cercano y humano, ofrece servicios funerarios completos, incluyendo velatorios, inhumaciones y cremaciones, asegurando un trato respetuoso y profesional en todo momento.',
     phone: '669593547'
   },
   {
@@ -124,7 +128,7 @@ const places: Place[] = [
     hours: 'Lunes a Domingo: 00:00 - 23:59',
     address: 'Pl. Iglesia, S/N, 18563 Gobernador, Granada',
     details: 'Situado junto al Ayuntamiento y la farmacia del pueblo, el parque infantil de Gobernador es un espacio recientemente renovado para el disfrute de los más pequeños. Se han instalado columpios nuevos y se ha mejorado la seguridad del recinto. La acera adyacente ha sido acondicionada para facilitar el acceso desde la farmacia, convirtiéndolo en un punto de encuentro para familias. Este parque es un lugar acogedor y seguro, ideal para que los niños jueguen y los vecinos se reúnan al aire libre.',
-    phone: '656 666 666 6666 6666666'
+    phone: ''
   },
   {
     id: '9',
@@ -143,13 +147,22 @@ const places: Place[] = [
 interface PlacesTabProps {
   favorites: string[];
   onToggleFavorite: (placeId: string) => void;
+  openPlaceId?: string | null;
+  onOpenPlace: (id: string | null) => void;
+
+
 }
 
-export function PlacesTab({ favorites, onToggleFavorite }: PlacesTabProps) {
+
+export function PlacesTab({ favorites, onToggleFavorite, openPlaceId, onOpenPlace }: PlacesTabProps) {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('Todos');
-  const [selectedPlace, setSelectedPlace] = useState<Place | null>(null);
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
+ const selectedPlace = openPlaceId
+  ? places.find(p => p.id === openPlaceId) || null
+  : null;
+
+const isDialogOpen = !!selectedPlace;
+
 
   const categories = ['Todos', ...Array.from(new Set(places.map(p => p.category)))];
 
@@ -160,10 +173,11 @@ export function PlacesTab({ favorites, onToggleFavorite }: PlacesTabProps) {
     return matchesSearch && matchesCategory;
   });
 
-  const handlePlaceClick = (place: Place) => {
-    setSelectedPlace(place);
-    setIsDialogOpen(true);
-  };
+const handlePlaceClick = (place: Place) => {
+  onOpenPlace(place.id); // 🔥 AQUÍ
+};
+
+
 
   return (
     <div className="space-y-6">
@@ -201,7 +215,7 @@ export function PlacesTab({ favorites, onToggleFavorite }: PlacesTabProps) {
           ))}
         </div>
       </div>
-
+            
       <div className="grid gap-4">
         {filteredPlaces.map(place => (
           <Card 
@@ -221,26 +235,33 @@ export function PlacesTab({ favorites, onToggleFavorite }: PlacesTabProps) {
                 className="absolute top-3 right-3 bg-white/90 hover:bg-white"
                 onClick={(e: React.MouseEvent<HTMLButtonElement>) => {
                   e.stopPropagation();
-                  onToggleFavorite(place.id);
+                  onToggleFavorite(`place-${place.id}`);
+
                 }}
               >
                 <Heart
                   className={`w-5 h-5 ${
-                    favorites.includes(place.id)
+                    favorites.includes(`place-${place.id}`)
                       ? 'fill-red-500 text-red-500'
                       : 'text-gray-600'
                   }`}
                 />
+
               </Button>
               <Badge className="absolute bottom-3 left-3 bg-primary">
                 {place.category}
               </Badge>
             </div>
 
-            <CardHeader>
-              <CardTitle>{place.name}</CardTitle>
-              <CardDescription>{place.description}</CardDescription>
-            </CardHeader>
+            <CardHeader className="px-4 pt-3 pb-6">
+            <CardTitle className="text-base">
+              {place.name}
+            </CardTitle>
+            <CardDescription className="text-sm">
+              {place.description}
+            </CardDescription>
+          </CardHeader>
+
           </Card>
         ))}
       </div>
@@ -254,10 +275,10 @@ export function PlacesTab({ favorites, onToggleFavorite }: PlacesTabProps) {
       )}
 
       <PlaceDetailDialog
-        place={selectedPlace}
-        isOpen={isDialogOpen}
-        onClose={() => setIsDialogOpen(false)}
-      />
+          place={selectedPlace}
+          isOpen={isDialogOpen}
+          onClose={() => onOpenPlace(null)} // 🔥 IMPORTANTE
+        />
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Newspaper, Calendar, TrendingUp } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 import { Badge } from './ui/badge';
+import { Heart } from 'lucide-react';
 import { Button } from './ui/button';
 import { ImageWithFallback } from './figma/ImageWithFallback';
 import { NewsDetailDialog } from './NewsDetailDialog';
@@ -9,6 +10,7 @@ import FagostoIMG from '../assets/Fagosto.jpg';
 import FoctubreIMG from '../assets/Foctubre.jpg';
 import FmayoIMG from '../assets/Fmayo.jpg';
 import FrssIMG from '../assets/Frss.jpg';
+import FSSIMG from '../assets/FSS.png';
 
 interface NewsItem {
   id: string;
@@ -19,6 +21,15 @@ interface NewsItem {
   date: Date;
   image: string;
   featured: boolean;
+}
+
+// 🔥 NUEVO: Añadimos las props para controlar el dialogo desde fuera
+interface NewsTabProps {
+  favorites: string[];
+  onToggleFavorite: (id: string) => void;
+  openNewsId: string | null;
+  onOpenNews: (id: string) => void;
+  onCloseNews: () => void;
 }
 
 const news: NewsItem[] = [
@@ -56,7 +67,7 @@ const news: NewsItem[] = [
     id: '4',
     title: 'Romería de San Sebastián',
     summary: 'Romería de San Sebastián',
-    content: 'La romería de San Sebastián se celebró por primera vez en abril de 2010, para recuperar la tradición de celebrar una fiesta en honor a San Sebastián, primer patrón del pueblo.',
+    content: 'La Romería de San Sebastián se celebró por primera vez en abril de 2010, para recuperar la tradición de celebrar una fiesta en honor a San Sebastián, primer patrón del pueblo.',
     category: 'Municipal',
     date: new Date(2026, 4, 1),
     image: FrssIMG,
@@ -69,15 +80,25 @@ const news: NewsItem[] = [
     content: 'La Semana Santa de este municipio se caracteriza por la ausencia de salidas procesionales de las imágenes. En su lugar, se conserva la tradición de celebrar diversos cultos religiosos, como el lavatorio de los pies y el traslado del Cuerpo de Cristo desde el Sagrario hasta el Monumento.',
     category: 'Municipal',
     date: new Date(2026, 3, 29),
-    image: FrssIMG,
+    image: FSSIMG,
     featured: false
   },
 ];
 
-export function NewsTab() {
+export function NewsTab({ 
+  favorites = [], 
+  onToggleFavorite,
+  openNewsId,   // 🔥 Recibimos el ID
+  onOpenNews,   // 🔥 Función para abrir
+  onCloseNews   // 🔥 Función para cerrar
+}: NewsTabProps) {
+
   const [selectedCategory, setSelectedCategory] = useState<string>('Todas');
-  const [selectedNews, setSelectedNews] = useState<NewsItem | null>(null);
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  
+  // 🔥 YA NO NECESITAMOS ESTADO LOCAL PARA EL DIÁLOGO
+  // Calculamos la noticia activa basándonos en la prop 'openNewsId'
+  const selectedNews = openNewsId ? news.find(n => n.id === openNewsId) || null : null;
+  const isDialogOpen = !!selectedNews; // Si hay noticia seleccionada, el dialogo está abierto
 
   const categories = ['Todas', ...Array.from(new Set(news.map(n => n.category)))];
   
@@ -88,10 +109,10 @@ export function NewsTab() {
   const featuredNews = news.filter(item => item.featured);
 
   const handleNewsClick = (newsItem: NewsItem) => {
-    setSelectedNews(newsItem);
-    setIsDialogOpen(true);
+    // 🔥 En lugar de setState local, avisamos al padre (App.tsx)
+    onOpenNews(newsItem.id);
   };
-
+  
   return (
     <div className="space-y-6">
       <div className="bg-gradient-to-r from-emerald-600 to-teal-600 text-white p-6 rounded-xl">
@@ -118,6 +139,7 @@ export function NewsTab() {
                     alt={item.title}
                     className="w-full h-full object-cover"
                   />
+                  
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
                   <div className="absolute bottom-4 left-4 right-4 text-white">
                     <Badge className="mb-2 bg-primary">Destacada</Badge>
@@ -174,7 +196,25 @@ export function NewsTab() {
               onClick={() => handleNewsClick(item)}
             >
               <CardHeader>
-                <div className="flex items-start justify-between gap-3">
+                <div className="flex items-start relative justify-between gap-3">
+                 <Button
+                  variant="secondary"
+                  size="icon"
+                  className="absolute top-3 right-3 bg-white/90 hover:bg-white"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onToggleFavorite(`news-${item.id}`);
+                  }}
+                >
+                  <Heart
+                    className={`w-5 h-5 cursor-pointer ${
+                      favorites.includes(`news-${item.id}`)
+                        ? 'fill-red-500 text-red-500'
+                        : 'text-gray-500'
+                    }`}
+                  />
+                </Button>
+
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-2">
                       <Newspaper className="w-5 h-5 text-primary" />
@@ -211,10 +251,11 @@ export function NewsTab() {
         </div>
       )}
 
+      {/* 🔥 Usamos onCloseNews que viene de las props */}
       <NewsDetailDialog
         news={selectedNews}
         isOpen={isDialogOpen}
-        onClose={() => setIsDialogOpen(false)}
+        onClose={onCloseNews} 
       />
     </div>
   );

@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { App as CapApp } from '@capacitor/app';
+
 import ZurraeroIMG from "../assets/Zurraero_Delgadillo.png";
 import CerroIMG from "../assets/Cerro_Delgadillo.png";
 import MuralIMG from "../assets/Mural_Delgadillo.png";
@@ -46,8 +48,26 @@ const DelgadilloData: DelgadilloSection[] = [
   },
 ];
 
-export function EventsTab() {
+
+
+
+
+
+export function EventsTab({ onOpenSection }: { onOpenSection: (id: string) => void }) {
   const [selected, setSelected] = useState<DelgadilloSection | null>(null);
+  useEffect(() => {
+  const handler = () => {
+    if (selected) {
+      setSelected(null);
+    }
+  };
+
+  CapApp.addListener('backButton', handler);
+
+  return () => {
+    CapApp.removeAllListeners();
+  };
+}, [selected]);
 
   const createSummary = (text: string) =>
     text.split("\n\n")[0].slice(0, 80) + "...";
@@ -63,7 +83,11 @@ export function EventsTab() {
         {DelgadilloData.map((section) => (
           <div
             key={section.id}
-            onClick={() => setSelected(section)}
+            onClick={() => {
+              setSelected(section);
+              onOpenSection(section.id);
+            }}
+
             className="bg-white rounded-2xl shadow-md p-4 flex gap-4 active:scale-[0.98] transition-all cursor-pointer border border-gray-100"
           >
             <img src={section.image} alt={section.title} className="w-24 h-24 rounded-xl object-cover" />
@@ -112,7 +136,7 @@ export function EventsTab() {
       </div>
     </DialogContent>
   </Dialog>
-)}
+  )}
   <style>
         {`
           @keyframes slide-up {
@@ -124,4 +148,5 @@ export function EventsTab() {
       </style>
     </div>
   );
+
 }

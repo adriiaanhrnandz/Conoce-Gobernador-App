@@ -14,30 +14,99 @@ import { toast } from 'sonner';
 import { PrivacyPolicyDialog } from './PrivacyPolicyDialog';
 import { useTranslation } from 'react-i18next';
 
+
+
+import FmayoIMG from '../assets/Fmayo.jpg';
+import FagostoIMG from '../assets/Fagosto.jpg';
+import FoctubreIMG from '../assets/Foctubre.jpg';
+import FrssIMG from '../assets/Frss.jpg';
+import FSSIMG from '../assets/FSS.png';
+
+
+
+import AyuntamientoIMG from '../assets/ayuntamiento.jpg'; // usa la que quieras
+import IglesiaIMG from '../assets/iglesia.jpg';
+import ConsultorioIMG from '../assets/Consultorio.png';
+import FarmaciaIMG from '../assets/Farmacia.png';
+import CasaCulturaIMG from '../assets/casa-cultura.png';
+import BarIMG from '../assets/BAR.png';
+import FunerariaIMG from '../assets/funeraria.jpeg';
+import ParqueIMG from '../assets/ParqueInfantil.png';
+import PiscinaIMG from '../assets/Fpiscina.png';
+
+const placeImages: Record<string, string> = {
+  '1': 'https://static.grupojoly.com/clip/3569f575-729a-4b1f-b15e-f1e384f21ae8_16-9-aspect-ratio_1600w_0.webp',
+  '2': 'https://old.consvega.com/wp-content/uploads/2019/11/iglesia-de-gobernador.jpg',
+  '3': ConsultorioIMG,
+  '4': FarmaciaIMG,
+  '5': CasaCulturaIMG,
+  '6': BarIMG,
+  '7': FunerariaIMG,
+  '8': ParqueIMG,
+  '9': PiscinaIMG,
+};
+
+
+
+
 interface ProfileTabProps {
   user: any;
   accessToken: string;
   isGuest: boolean;
   favorites: string[];
   onLogout: () => void;
+  onOpenFavorite: (placeId: string) => void;
+
+  // 👇 AÑADIR
+  activeSection: ProfileSection;
+  setActiveSection: (section: ProfileSection) => void;
+  onOpenNews: (newsId: string) => void;
+
 }
+
+
+
 
 type ProfileSection = 'menu' | 'edit-account' | 'favorites' | 'complete-profile' | 'privacy' | 'language' | 'policy' | 'redes';
 
 const placesData = [
-  { id: '1', name: 'Iglesia de San Sebastián', type: 'place' },
-  { id: '2', name: 'Plaza del Ayuntamiento', type: 'place' },
-  { id: '3', name: 'Mirador del Valle', type: 'place' },
-  { id: '4', name: 'Casa de la Cultura', type: 'place' },
-  { id: '5', name: 'Restaurante El Olivo', type: 'place' }
+  { id: '1', name: 'Ayuntamiento', type: 'place' },
+  { id: '2', name: 'Iglesia parroquial de Nuestra Señora de la Anunciación', type: 'place' },
+  { id: '3', name: 'Consultorio Médico', type: 'place' },
+  { id: '4', name: 'Farmacia', type: 'place' },
+  { id: '5', name: 'Edificio Multiusos', type: 'place' },
+  { id: '6', name: 'Bar Los Mayorales casa Puri', type: 'place' },
+  { id: '7', name: 'Funeriaria', type: 'place' },
+  { id: '8', name: 'Parque Infantil', type: 'place' },
+  { id: '9', name: 'Piscina Municipal', type: 'place' }
 ];
 
 
 
-export function ProfileTab({ user, accessToken, isGuest, favorites, onLogout }: ProfileTabProps) {
-  const [activeSection, setActiveSection] = useState<ProfileSection>('menu');
+export function ProfileTab({
+  user,
+  accessToken,
+  isGuest,
+  favorites,
+  onLogout,
+  onOpenFavorite,
+  activeSection,
+  setActiveSection,
+  onOpenNews
+}: ProfileTabProps) {
+
+
   const [showPolicyDialog, setShowPolicyDialog] = useState(false);
-  
+  const news = [
+  { id: '1', title: 'Fiestas de mayo', image: FmayoIMG },
+  { id: '2', title: 'Fiestas de agosto', image: FagostoIMG },
+  { id: '3', title: 'Fiestas de octubre', image: FoctubreIMG },
+  { id: '4', title: 'Romería de San Sebastián', image: FrssIMG },
+  { id: '5', title: 'Semana Santa', image: FSSIMG },
+];
+
+
+
   // Edit Account
   const [name, setName] = useState(user?.user_metadata?.name || '');
   const [lastName, setLastName] = useState(user?.user_metadata?.lastName || '');
@@ -77,7 +146,37 @@ const supabase = createClient(
     return name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
   };
 
-  const favoritePlaces = placesData.filter(place => favorites.includes(place.id));
+
+interface LikeItem {
+  id: string;
+  type: 'place' | 'news';
+  title: string;
+  image: string;
+}
+
+const allFavorites: LikeItem[] = [
+  ...placesData.map(p => ({
+    id: `place-${p.id}`,
+    type: 'place' as const,
+    title: p.name,
+    image: placeImages[p.id]
+  })),
+  ...news.map(n => ({
+    id: `news-${n.id}`,
+    type: 'news' as const,
+    title: n.title,
+    image: n.image
+  }))
+];
+
+
+  const favoriteItems = allFavorites.filter(item =>
+  favorites.includes(item.id)
+);
+const placeFavorites = favoriteItems.filter(item => item.type === 'place');
+const newsFavorites = favoriteItems.filter(item => item.type === 'news');
+
+
 
   const handleSaveAccount = async () => {
     if (isGuest) {
@@ -152,6 +251,10 @@ const supabase = createClient(
       setLoading(false);
     }
   };
+
+
+
+
 
   const handleSavePrivacy = async () => {
     if (isGuest) {
@@ -294,7 +397,14 @@ const supabase = createClient(
                 </div>
                 <div>
                   <h4>Mis Favoritos</h4>
-                  <p className="text-muted-foreground">{favorites.length} lugares guardados</p>
+                  <p className="text-muted-foreground">
+                    {placeFavorites.length} lugares guardados
+                  </p>
+                  <p className="text-muted-foreground">
+                    {newsFavorites.length} noticias guardadas
+                  </p>
+
+                  
                 </div>
               </div>
               <ChevronRight className="w-5 h-5 text-muted-foreground" />
@@ -394,18 +504,7 @@ const supabase = createClient(
           </Card>
         </div>
 
-        {/* Logout */}
-        {!isGuest && (
-          <Button
-            variant="outline"
-            onClick={onLogout}
-            className="w-full border-red-200 text-red-600 hover:bg-red-50"
-          >
-            <LogOut className="w-4 h-4 mr-2" />
-            Cerrar Sesión
-          </Button>
-        )}
-
+       
          {/* {isGuest && (
           <Card className="bg-amber-50 border-amber-200">
             <CardContent className="p-4">
@@ -503,22 +602,53 @@ const supabase = createClient(
 
         <div className="bg-gradient-to-r from-emerald-600 to-teal-600 text-white p-6 rounded-xl">
           <h2>Mis Favoritos</h2>
-          <p className="text-emerald-50 mt-2">{favorites.length} lugares guardados</p>
+          <p className="text-emerald-50 mt-2">
+            {placeFavorites.length} lugares y {newsFavorites.length} noticias guardadas
+          </p>
         </div>
 
-        {favoritePlaces.length > 0 ? (
+
+        {favoriteItems.length > 0 ? (
+
           <div className="space-y-3">
-            {favoritePlaces.map(place => (
-              <Card key={place.id} className="border-green-200">
-                <CardContent className="p-4 flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <Heart className="w-5 h-5 fill-red-500 text-red-500" />
-                    <div>
-                      <h4>{place.name}</h4>
-                      <Badge variant="secondary" className="mt-1">Lugar</Badge>
-                    </div>
-                  </div>
-                </CardContent>
+            {favoriteItems.map(item => (
+              <Card
+                key={item.id}
+                className="border-green-200 cursor-pointer hover:shadow-md"
+                onClick={() => {
+                  if (item.type === 'place') {
+                    onOpenFavorite(item.id.replace('place-', ''));
+                  }
+
+                  if (item.type === 'news') {
+                    onOpenNews(item.id.replace('news-', ''));
+                  }
+
+                }}
+
+              >
+
+
+                <CardContent className="p-4 flex items-center justify-between gap-3">
+  <div className="flex items-center gap-3">
+    <Heart className="w-5 h-5 fill-red-500 text-red-500" />
+    <div>
+      <h4 className="leading-tight">{item.title}</h4>
+      <Badge variant="secondary" className="mt-1">
+        {item.type === 'place' ? 'Lugar' : 'Noticia'}
+      </Badge>
+    </div>
+  </div>
+
+  <img
+    src={item.image}
+    alt={item.title}
+    className="w-12 h-12 rounded-lg object-cover border border-green-200"
+  />
+</CardContent>
+
+
+
               </Card>
             ))}
           </div>
